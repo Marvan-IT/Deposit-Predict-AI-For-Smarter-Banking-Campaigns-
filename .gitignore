@@ -28,5 +28,3 @@ Thumbs.db
 # Streamlit
 .streamlit/secrets.toml
 
-# Trained model (regenerate with: python train_model.py)
-xgb.pkl
