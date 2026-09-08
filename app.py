@@ -1,8 +1,11 @@
+from pathlib import Path
+
 import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
-from PIL import Image
+
+BASE = Path(__file__).resolve().parent
 
 # Set page config
 st.set_page_config(
@@ -11,16 +14,20 @@ st.set_page_config(
     layout="wide"
 )
 
-# Load the saved models and encoders
+# Load the saved model and encoders from the repository directory
 @st.cache_resource
 def load_models():
-    xgb = joblib.load(r'C:\files\Desktop\PROJ\xgb.pkl')
-    data_encoded = joblib.load(r'C:\files\Desktop\PROJ\data_encoded.pkl')
-    le1 = joblib.load(r'C:\files\Desktop\PROJ\le1.pkl')
-    le2 = joblib.load(r'C:\files\Desktop\PROJ\le2.pkl')
+    xgb = joblib.load(BASE / 'xgb.pkl')
+    data_encoded = joblib.load(BASE / 'data_encoded.pkl')
+    le1 = joblib.load(BASE / 'le1.pkl')
+    le2 = joblib.load(BASE / 'le2.pkl')
     return xgb, data_encoded, le1, le2
 
-xgb_model, data_encoded, le1, le2_dict = load_models()
+try:
+    xgb_model, data_encoded, le1, le2_dict = load_models()
+except FileNotFoundError:
+    st.error("Model files not found. Run `python train_model.py` first.")
+    st.stop()
 
 # Create a dictionary of categorical columns and their possible values
 cat_cols = ['job', 'marital', 'education', 'default', 'housing', 'loan', 
@@ -41,11 +48,7 @@ def main():
     st.write("""
     This site predicts whether a client will subscribe to a term deposit based on marketing campaign data.
     """)
-    
-    # Add an image if you have one
-    # image = Image.open('bank_image.jpg')
-    # st.image(image, caption='Bank Marketing', use_column_width=True)
-    
+
     st.sidebar.header('User Input Features')
     
     # Collect user input
